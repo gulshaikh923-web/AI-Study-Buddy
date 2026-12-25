@@ -27,7 +27,7 @@ class Settings(BaseSettings):
     @property
     def sqlalchemy_database_url(self) -> str:
         """Normalize PostgreSQL URLs to use the psycopg3 driver."""
-        url = self.database_url.strip()
+        url = self.database_url.strip().strip('"').strip("'")
         if not url:
             return ""
         if url.startswith("postgres://"):
