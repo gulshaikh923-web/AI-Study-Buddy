@@ -13,8 +13,10 @@ class Settings(BaseSettings):
     openrouter_model: str = "openai/gpt-4o-mini"
     openrouter_base_url: str = "https://openrouter.ai/api/v1"
     database_url: str = ""
-    cors_origins: str = "http://localhost:5173"
-    app_url: str = "http://localhost:5173"
+    cors_origins: str = (
+        "http://localhost:5173,http://localhost:5174,https://ai-study-buddy-beryl-nu.vercel.app"
+    )
+    app_url: str = "https://ai-study-buddy-beryl-nu.vercel.app"
 
     model_config = SettingsConfigDict(
         env_file=str(BACKEND_DIR / ".env"),
@@ -36,7 +38,16 @@ class Settings(BaseSettings):
 
     @property
     def cors_origin_list(self) -> list[str]:
-        return [origin.strip() for origin in self.cors_origins.split(",") if origin.strip()]
+        origins = [
+            origin.strip().rstrip("/")
+            for origin in self.cors_origins.split(",")
+            if origin.strip()
+        ]
+        # Always allow the deployed production frontend
+        prod_origin = "https://ai-study-buddy-beryl-nu.vercel.app"
+        if prod_origin not in origins:
+            origins.append(prod_origin)
+        return origins
 
 
 @lru_cache
