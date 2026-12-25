@@ -1,4 +1,4 @@
-const DEFAULT_PROD_API_URL = "https://ai-study-buddy-f5xq.vercel.app";
+const DEFAULT_PROD_API_URL = "https://ai-study-buddy-usb6.vercel.app";
 const DEFAULT_LOCAL_API_URL = "http://localhost:8000";
 
 const isLocalhost =
@@ -11,13 +11,21 @@ const API_BASE_URL = (
 ).replace(/\/+$/, "");
 
 async function request(path, options = {}) {
-  const response = await fetch(`${API_BASE_URL}${path}`, {
-    headers: {
-      "Content-Type": "application/json",
-      ...(options.headers || {}),
-    },
-    ...options,
-  });
+  let response;
+  try {
+    response = await fetch(`${API_BASE_URL}${path}`, {
+      ...options,
+      headers: {
+        "Content-Type": "application/json",
+        ...(options.headers || {}),
+      },
+    });
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : "Network request failed";
+    throw new Error(
+      `Cannot connect to AI Study Buddy backend (${API_BASE_URL}). Check the backend deployment and CORS settings. Details: ${reason}`
+    );
+  }
 
   if (response.status === 204) {
     return null;
